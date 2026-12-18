@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice - Campus Maintenance Reporting</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --light: #f8f9fa;
+      --success: #27ae60;
+      --text: #2c3e50;
+      --text-light: #7f8c8d;
+      --border: #dcdcdc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--light);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #ecf0f1;
+      color: #2c3e50;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* ============ LAYOUT ============ */
+
+    .app-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      color: var(--primary);
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    .conversation-area {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      height: 300px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .message {
+      margin-bottom: 15px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .message.agent {
+      background: var(--primary);
+      color: white;
+      margin-left: auto;
+    }
+
+    .message.student {
+      background: var(--secondary);
+      color: white;
+      margin-right: auto;
+    }
+
+    .message.timestamp {
+      font-size: 0.65rem;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .mic-button {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mic-button:hover {
+      background: #2980b9;
+    }
+
+    .mic-button.recording {
+      animation: pulse 1.5s infinite;
+      background: var(--accent);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .mic-button:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.4);
+    }
+
+    .mic-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus {
+      border-color: var(--secondary);
+    }
+
+    .send-button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .send-button:hover {
+      background: #1a252f;
+    }
+
+    .send-button:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.4);
+    }
+
+    .status-indicator {
+      padding: 8px 15px;
+      background: #ebf5fb;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      font-size: 0.85rem;
+      color: var(--primary);
+    }
+
+    .controls {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #ddd;
+    }
+
+    .tracking-id {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 10px 15px;
+      margin: 10px 0;
+      word-break: break-all;
+      font-family: monospace;
+    }
+
+    /* ============ CARDS ============ */
+
+    .complaint-card {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .card-category {
+      font-weight: bold;
+      color: var(--primary);
+      font-size: 0.85rem;
+    }
+
+    .card-status {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <h1>CampusVoice</h1>
+      <p>Report campus maintenance issues through natural conversation</p>
+    </div>
+
+    <div class="conversation-area" id="conversation">
+      <div class="message agent" id="welcome-msg">
+        Hello! I'm CampusVoice. I can help you report maintenance issues. Would you like to report a problem?
+      </div>
+    </div>
+
+    <div class="input-area" id="input-area">
+      <input type="text" class="text-input" id="speech-input" placeholder="Type or speak..." disabled>
+      <button class="mic-button" id="mic-button" disabled onclick="toggleRecording()">S</button>
+      <button class="send-button" id="send-button" onclick="sendText()">Send</button>
+    </div>
+
+    <div class="status-indicator" id="status">
+      Click the microphone to start reporting an issue
+    </div>
+
+    <div class="controls">
+      <div>Tracking ID: <span id="tracking-id" class="tracking-id">---</span></div>
+      <div style="margin-top: 10px;">
+        <button onclick="trackComplaint()" style="background: var(--primary); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+          Track Complaint
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Check for speech recognition and synthesis support
+    const hasSpeechRecognition = 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
+    const hasSpeechSynthesis = 'speechSynthesis' in window;
+
+    // API base URL - backend runs on port 8000, frontend on port 5500
+    const API_BASE = `http://${window.location.hostname}:8000`;
+
+    // Conversation state
+    let recognition = null;
+    let isRecording = false;
+    let pendingRequest = null;
+    let sessionId = null;
+
+    // DOM elements
+    const conversation = document.getElementById('conversation');
+    const speechInput = document.getElementById('speech-input');
+    const micButton = document.getElementById('mic-button');
+    const sendButton = document.getElementById('send-button');
+    const status = document.getElementById('status');
+    const trackingId = document.getElementById('tracking-id');
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      // Restore session ID from sessionStorage if available
+      const savedSessionId = sessionStorage.getItem('campusvoice_session_id');
+      if (savedSessionId) {
+        sessionId = savedSessionId;
+      } else {
+        // Generate a unique session ID for new conversation
+        sessionId = 'session-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+        sessionStorage.setItem('campusvoice_session_id', sessionId);
+      }
+
+      // Enable input fields
+      speechInput.disabled = false;
+      micButton.disabled = false;
+      sendButton.disabled = false;
+
+      // Handle Enter key in text input
+      speechInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          sendText();
+        }
+      });
+    });
+
+    // Toggle recording state
+    function toggleRecording() {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    // Start recording
+    function startRecording() {
+      if (!hasSpeechRecognition) {
+        status.textContent = 'Speech recognition not supported in this browser.';
+        status.style.color = '#e67e22';
+        return;
+      }
+
+      status.textContent = 'Listening...';
+      status.style.color = '#2c3e50';
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+
+      // Single-interim results mode
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('speech-input').value = transcript;
+        sendText();
+      };
+
+      recognition.onerror = (event) => {
+        status.textContent = 'Error listening. Please try again.';
+        status.style.color = '#e74c3c';
+        stopRecording();
+      };
+
+      recognition.onend = () => {
+        if (isRecording) {
+          // Auto-restart if still recording
+          startRecording();
+        }
+      };
+
+      recognition.start();
+      isRecording = true;
+      micButton.classList.add('recording');
+      micButton.setAttribute('aria-label', 'Stop recording');
+      status.textContent = 'Listening...';
+      status.style.color = '#2c3e50';
+    }
+
+    // Stop recording
+    function stopRecording() {
+      if (recognition) {
+        recognition.stop();
+      }
+      isRecording = false;
+      micButton.classList.remove('recording');
+      micButton.setAttribute('aria-label', 'Start recording');
+      status.textContent = 'Click the microphone to start reporting an issue';
+      status.style.color = '#7f8c8d';
+    }
+
+    // Send text to backend conversation API
+    function sendText() {
+      const text = speechInput.value.trim();
+      if (!text) return;
+
+      // Clear input
+      speechInput.value = '';
+      sendButton.disabled = true;
+      status.textContent = 'Sending...';
+      status.style.color = '#2c3e50';
+
+      // Display student message
+      addMessage(text, 'student');
+
+      // Send to conversation API
+      pendingRequest = fetch(API_BASE + '/conversation/message', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          session_id: sessionId,
+          message: text
+        })
+      })
+      .then(response => {
+        // Handle HTTP 410 (expired session)
+        if (response.status === 410) {
+          return response.text().then(text => {
+            throw new Error('Session expired: ' + text);
+          });
+        }
+        if (!response.ok) {
+          return response.text().then(text => { throw new Error(text || 'Request failed'); });
+        }
+        return response.json();
+      })
+      .then(data => {
+        // Clear pending request
+        pendingRequest = null;
+
+        // Display agent's actual response
+        const responseText = data.response || data.detail || 'Unknown response';
+        addMessage(responseText, 'agent');
+
+        // Display tracking ID when complaint is successfully submitted
+        if (data.complaint_id) {
+          trackingId.textContent = data.complaint_id;
+          status.textContent = 'Complaint submitted successfully. Tracking ID: ' + data.complaint_id;
+          status.style.color = '#27ae60';
+        }
+
+        // Handle conversation state transitions
+        if (data.state === 'completed') {
+          status.textContent = 'Complaint submitted successfully. Your tracking ID is ' + data.complaint_id;
+        } else if (data.state === 'confirming_submission') {
+          status.textContent = 'Please confirm your complaint submission.';
+        } else {
+          // For intermediate states (greeting, asking_building, etc.),
+          // reset status so it does not remain stuck on 'Sending...'
+          status.textContent = 'Your message was received. ' + (data.response || '');
+        }
+
+        // Read response if TTS available
+        if (hasSpeechSynthesis && data.response) {
+          const utterance = new SpeechSynthesisUtterance(data.response);
+          utterance.rate = 0.9;
+          window.speechSynthesis.speak(utterance);
+        }
+
+        // Re-enable send button
+        sendButton.disabled = false;
+        speechInput.focus();
+      })
+      .catch(error => {
+        // Clean up pending request
+        pendingRequest = null;
+
+        console.error('Error:', error);
+        // Display error visibly
+        addMessage('Sorry, there was an error processing your complaint. Please try again.', 'agent');
+        
+        // Show specific error messages
+        if (error.message && error.message.startsWith('Session expired')) {
+          status.textContent = error.message;
+          status.style.color = '#e74c3c';
+          // Invalidate the expired session ID so a new one is generated
+          sessionStorage.removeItem('campusvoice_session_id');
+          sessionId = null;
+        } else if (error.message && error.message.startsWith('400')) {
+          status.textContent = 'Invalid request: ' + (error.message.substring(7) || '');
+          status.style.color = '#e74c3c';
+        } else {
+          status.textContent = 'Error: ' + (error.message || 'Unknown error');
+          status.style.color = '#e74c3c';
+        }
+
+        // Re-enable send button
+        sendButton.disabled = false;
+      });
+    }
+
+    // Add message to conversation
+    function addMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `message ${sender}`;
+      div.innerHTML = `
+        <span>${escapeHtml(text)}</span>
+        <span class="timestamp">${new Date().toLocaleTimeString()}</span>
+      `;
+      conversation.appendChild(div);
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    // Escape HTML special characters
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Track complaint by ID
+    function trackComplaint() {
+      const id = trackingId.textContent.trim();
+      if (id === '---' || !id) {
+        alert('No tracking ID available');
+        return;
+      }
+
+      fetch(API_BASE + '/complaints/' + id)
+        .then(response => {
+          if (!response.ok) {
+            return response.text().then(text => { throw new Error(text || 'Request failed'); });
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Display complaint details
+          let html = '<div class="complaint-card">';
+          html += '<div class="card-category">Category: ' + (data.category || 'Unknown') + '</div>';
+          html += '<div class="card-status">Location: ' + (data.building ? data.building + ' ' + data.room : 'Unknown') + '</div>';
+          html += '<div class="card-status">Status: ' + data.status + '</div>';
+          html += '<div class="card-status">Created: ' + (data.created_at ? data.created_at.substring(0, 16) : 'Unknown') + '</div>';
+          html += '</div>';
+
+          // Show in a prompt
+          if (confirm('Complaint found:\n\n' + data.category + '\n' + (data.building ? data.building + ' ' + data.room : '') + '\nStatus: ' + data.status)) {
+            // User confirmed - no action needed beyond display
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error retrieving complaint: ' + error.message);
+        });
+    }
+
+    // Handle microphone button click
+    document.getElementById('mic-button').addEventListener('click', toggleRecording);
+
+    // Handle Enter key in text input
+    document.getElementById('speech-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        sendText();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CampusVoice - Admin Dashboard</title>
+<style>
+  :root {
+    --primary: #2c3e50;
+    --secondary: #3498db;
+    --accent: #e74c3c;
+    --success: #27ae60;
+    --warning: #f39c12;
+    --light: #f8f9fa;
+    --white: #ffffff;
+    --text: #2c3e50;
+    --text-light: #7f8c8d;
+    --border: #dcdcdc;
+    --sidebar-bg: #2c3e50;
+    --sidebar-link: #ecf0f1;
+    --sidebar-link-active: #3498db;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar {
+    width: 250px;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-link);
+    height: 100vh;
+    position: fixed;
+    left: -250px;
+    top: 0;
+    transition: left 0.3s ease;
+    z-index: 1000;
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .sidebar .logo {
+    padding: 20px;
+    color: white;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.2rem;
+  }
+
+  .sidebar .nav-links {
+    list-style: none;
+  }
+
+  .sidebar .nav-links li {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar .nav-links a {
+    color: var(--sidebar-link);
+    text-decoration: none;
+    display: block;
+    width: 100%;
+  }
+
+  .sidebar .nav-links a:hover {
+    background: var(--primary);
+    color: var(--sidebar-link-active);
+  }
+
+  .sidebar .nav-links .active {
+    background: var(--primary);
+    color: var(--sidebar-link-active);
+  }
+
+  /* ============ MAIN CONTENT ============ */
+  .main-content {
+    margin-left: 0;
+    transition: margin-left 0.3s ease;
+  }
+
+  .main-content.shifted {
+    margin-left: 250px;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      left: -250px;
+    }
+    .main-content {
+      margin-left: 0;
+    }
+    .main-content.shifted {
+      margin-left: 250px;
+    }
+  }
+
+  /* ============ NAVIGATION BUTTONS ============ */
+  .nav-toggle {
+    position: fixed;
+    left: 20px;
+    top: 20px;
+    z-index: 1001;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 15px;
+    cursor: pointer;
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .nav-toggle {
+      display: block;
+    }
+  }
+
+  /* ============ TABLE STYLES ============ */
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+  }
+
+  th {
+    background: var(--primary);
+    color: white;
+    padding: 12px 10px;
+    text-align: left;
+    font-size: 0.85rem;
+  }
+
+  td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  tr:hover td {
+    background: var(--primary);
+    color: white;
+  }
+
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: capitalize;
+  }
+
+  .status-pending { background: #e8f6ff; color: #2c3e50; }
+  .status-in_progress { background: #fff8e7; color: #7159c1; }
+  .status-resolved { background: #f0f9eb; color: #27ae60; }
+
+  .btn-small {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    background: var(--light);
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <div class="logo">CampusVoice</div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showSection('overview')">Overview</a></li>
+    <li><a href="#" onclick="showSection('all')">All Complaints</a></li>
+    <li><a href="#" onclick="showSection('pending')">Pending</a></li>
+    <li><a href="#" onclick="showSection('in-progress')">In Progress</a></li>
+    <li><a href="#" onclick="showSection('resolved')">Resolved</a></li>
+  </ul>
+</div>
+
+<button class="nav-toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="main-content" id="main-content">
+  <div id="dashboard">
+    <h2>Admin Dashboard</h2>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Tracking ID</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Building</th>
+            <th>Room</th>
+            <th>Duration</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="complaints-table-body">
+          <!-- Complaints will be injected here -->
+        </tbody>
+      </table>
+    </div>
+
+    <div id="no-complaints" style="display: none; text-align: center; padding: 20px;">
+      No complaints found.
+    </div>
+  </div>
+
+  <div id="status-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h3>Update Status</h3>
+      <p>Select new status:</p>
+      <div class="status-options">
+        <label><input type="radio" name="status" value="pending" checked> Pending</label>
+        <label><input type="radio" name="status" value="in_progress"> In Progress</label>
+        <label><input type="radio" name="status" value="resolved"> Resolved</label>
+      </div>
+      <div style="margin: 20px 0;">
+        <button class="btn btn-secondary" onclick="updateStatus()">Update Status</button>
+        <button class="btn btn-secondary" onclick="closeStatusModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('main-content');
+  sidebar.classList.toggle('open');
+  mainContent.classList.toggle('shifted');
+}
+
+function showSection(sectionId) {
+  // Hide all sections
+  document.querySelectorAll('#dashboard > div').forEach(section => {
+    section.style.display = 'none';
+  });
+  // Show the selected section
+  document.getElementById(sectionId + '-section').style.display = 'block';
+}
+
+// Load complaints from the API
+async function loadComplaints(filter) {
+  const tbody = document.getElementById('complaints-table-body');
+  tbody.innerHTML = '';
+
+  let url = '/complaints/';
+  if (filter) {
+    url += '?status=' + filter;
+  }
+
+  const response = await fetch(url);
+  const complaints = await response.json();
+
+  const noComplaints = document.getElementById('no-complaints');
+  
+  if (complaints.length === 0) {
+    noComplaints.style.display = 'block';
+    return;
+  }
+  noComplaints.style.display = 'none';
+
+  complaints.forEach(c => {
+    // Display original reported duration, fall back to "Not provided" if NULL or empty
+    let durationDisplay;
+    if (c.duration && c.duration.trim()) {
+      durationDisplay = c.duration; // Original reported duration
+    } else {
+      durationDisplay = 'Not provided'; // NULL or empty duration
+    }
+
+    // Format complaint age separately - submitted date
+    const submittedDate = formatDate(c.created_at);
+    
+    const statusClass = `status-${c.status}`;
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${c.complaint_id}</td>
+      <td>${c.category}</td>
+      <td>${c.description.substring(0, 50)}${c.description.length > 50 ? '...' : ''}</td>
+      <td>${c.building}</td>
+      <td>${c.room}</td>
+      <td>${durationDisplay}</td>
+      <td>${submittedDate}</td>
+      <td><span class="status-badge ${statusClass}">${c.status}</span></td>
+      <td>
+        <button class="btn btn-small btn-secondary" onclick="openStatusModal('${c.complaint_id}')">Update</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+function formatDate(dateString) {
+  if (!dateString) return '-';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function openStatusModal(complaintId) {
+  const modal = document.getElementById('status-modal');
+  modal.style.display = 'block';
+  // Store complaint ID for the update handler
+  document.getElementById('update-complaint-id').value = complaintId;
+}
+
+function closeStatusModal() {
+  const modal = document.getElementById('status-modal');
+  modal.style.display = 'none';
+}
+
+function updateStatus() {
+  const modal = document.getElementById('status-modal');
+  const statusValue = document.querySelector('input[name="status"]:checked').value;
+  const complaintId = document.getElementById('update-complaint-id').value;
+
+  fetch(`/complaints/${complaintId}?status=${statusValue}`, {
+    method: 'PUT'
+  })
+  .then(response => response.json())
+  .then(data => {
+    closeStatusModal();
+    // Refresh the complaints list
+    const filter = document.querySelector('.active') ? document.querySelector('.active').getAttribute('onclick').match(/showSection\('([^']+)'\)/)[1] : 'all';
+    loadComplaints(filter);
+  })
+  .catch(error => console.error('Error:', error));
+}
+
+// Close modal on outside click
+window.onclick = function(event) {
+  const modal = document.getElementById('status-modal');
+  if (event.target == modal) {
+    closeStatusModal();
+  }
+}
+</script>
+</body>
+</html>
